@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: #000;
+  font-family: 'SF Mono', Monaco, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #c9d1d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  gap: 25px;
+}
+#glassContainer {
+  background: rgba(128, 128, 128, 0.25);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  width: 800px;
+  height: 450px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  transition: opacity 1.5s ease, transform 1.5s ease;
+}
+#glassContainer.fade-out {
+  opacity: 0;
+  transform: translateX(-100px);
+}
+
+#header { display: none; }
+#codeContainer {
+  height: calc(100% - 120px);
+  overflow: hidden;
+  padding: 4px 0;
+  padding-top: 80px;
+  transition: opacity 1.5s ease;
+}
+#codeContainer.fade-out {
+  opacity: 0;
+}
+#codeInner {
+  transition: transform 0.1s ease-out;
+}
+.line { display: flex; min-height: 18px; padding: 0 12px; }
+.ln { color: #58a6ff; min-width: 24px; text-align: right; padding-right: 12px; user-select: none; font-size: 12px; }
+.cd { color: #7dd3fc; white-space: pre; font-size: 13px; display: inline; }
+.cd.flash { background: rgba(125,211,252,0.4); }
+.cmt { color: #8b949e !important; }
+.hl {
+  border: 1px solid #58a6ff;
+  background: rgba(56,139,253,0.15);
+  padding: 0 2px;
+  margin: 0 1px;
+  display: inline;
+}
+.hl.off {
+  border-color: transparent;
+  background: transparent;
+}
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  background: #58a6ff;
+  vertical-align: middle;
+  animation: cursorBlink 0.53s step-end infinite;
+  margin-left: 1px;
+}
+@keyframes cursorBlink { 0%,50%{opacity:1} 51%,100%{opacity:0} }
+.slider {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+.slider-track {
+  width: 55px; height: 4px;
+  background: #30363d;
+  border-radius: 2px;
+  position: relative;
+}
+.slider-fill {
+  position: absolute;
+  left: 0; top: 0; height: 100%;
+  background: linear-gradient(90deg, #1f6feb, #58a6ff);
+  border-radius: 2px;
+}
+.slider-thumb {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px; height: 10px;
+  background: #58a6ff;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+.mini-pc-wrap {
+  position: relative;
+  margin: 2px 0 2px 36px;
+  width: 300px;
+  height: 24px;
+}
+.mini-pc {
+  display: grid;
+  grid-template-columns: repeat(44, 6px);
+  grid-template-rows: repeat(2, 10px);
+  gap: 1px;
+  width: 300px;
+  height: 24px;
+}
+.mini-pc .c { background: #3d444d; }
+.mini-pc .c.on { background: #7dd3fc; }
+.mini-pc-playhead {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: #000;
+}
+.bar-pc {
+  display: flex;
+  align-items: flex-end;
+  height: 16px;
+  gap: 1px;
+  margin: 2px 0 2px 36px;
+}
+.bar-pc .b { width: 4px; background: #7dd3fc; }
+#bigPC {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 90px;
+  background: transparent;
+  display: flex;
+  align-items: stretch;
+  padding: 6px 0;
+  gap: 2px;
+  border-radius: 0 0 24px 24px;
+  overflow: hidden;
+  transition: opacity 1.5s ease;
+}
+#bigPC.fade-out {
+  opacity: 0;
+}
+#bigPC .bar {
+  background: #7dd3fc;
+  flex-shrink: 0;
+  transition: width 0.1s ease;
+}
+#bigPC #playhead {
+  position: absolute;
+  width: 2px;
+  height: 100%;
+  background: #000;
+  top: 0;
+}
+
+/* ====================================
+   BOTANICAL GENESIS SYSTEM - REDESIGNED
+   ==================================== */
+#botanicalSystem {
+  width: 520px;
+  height: 580px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  border: 1px solid rgba(50, 180, 170, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 1.5s ease;
+}
+
+#botanicalSystem.expanded {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 90vw;
+  height: 90vh;
+  max-width: 1200px;
+  max-height: 900px;
+  z-index: 1000;
+  border-radius: 24px;
+}
+
+#genomePanel {
+  height: 90px;
+  background: linear-gradient(180deg, rgba(8, 20, 25, 0.98) 0%, rgba(4, 12, 16, 0.95) 100%);
+  border-bottom: 1px solid rgba(50, 180, 170, 0.2);
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 160px;
+  gap: 8px;
+  transition: opacity 1s ease, height 1s ease;
+}
+
+#genomePanel.fade-out {
+  opacity: 0;
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.genome-metric {
+  display: flex;
+  flex-direction: column;
+  background: rgba(20, 50, 60, 0.3);
+  border: 1px solid rgba(50, 180, 170, 0.15);
+  border-radius: 4px;
+  padding: 5px 7px;
+}
+
+.metric-label {
+  font-size: 7px;
+  color: rgba(100, 200, 190, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-family: 'SF Mono', monospace;
+}
+
+.metric-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(120, 230, 220, 0.95);
+  margin-top: 2px;
+}
+
+.metric-bar {
+  height: 3px;
+  background: rgba(30, 70, 80, 0.5);
+  border-radius: 1.5px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.metric-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1a6060, #40c0b0);
+  border-radius: 1.5px;
+  transition: width 0.12s ease-out;
+}
+
+#genomeInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 1px solid rgba(50, 180, 170, 0.15);
+  padding-left: 10px;
+}
+
+#genomeHash {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 8px;
+  font-weight: 400;
+  color: rgba(180, 140, 220, 0.85);
+  letter-spacing: 0.5px;
+  word-break: break-all;
+  line-height: 1.2;
+}
+
+#speciesCode {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  color: rgba(100, 220, 200, 0.9);
+  letter-spacing: 1px;
+}
+
+#parameterGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  margin-top: 4px;
+}
+
+.param-cell {
+  height: 6px;
+  background: rgba(50, 150, 150, 0.3);
+  border-radius: 1px;
+  transition: background 0.15s;
+}
+
+#flowerCanvas {
+  flex: 1;
+  background: #000;
+}
+
+#statusBar {
+  height: 28px;
+  background: rgba(8, 18, 22, 0.95);
+  border-top: 1px solid rgba(50, 180, 170, 0.15);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 15px;
+  transition: opacity 1s ease, height 1s ease;
+}
+
+#statusBar.fade-out {
+  opacity: 0;
+  height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #40b0a0;
+  animation: statusPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.status-label {
+  font-size: 8px;
+  color: rgba(100, 170, 165, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  color: rgba(140, 220, 210, 0.9);
+}
+
+#historyWave {
+  flex: 1;
+  height: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.wave-bar {
+  width: 2px;
+  background: rgba(70, 180, 170, 0.5);
+  transition: height 0.08s;
+}
+</style>
+</head>
+<body>
+
+<div id="glassContainer">
+<div id="header">
+  <div class="icon"></div>
+  <span>strudel</span>
+  <span class="repl">REPL</span>
+</div>
+<div id="codeContainer"><div id="codeInner"></div></div>
+<div id="bigPC"><div id="playhead"></div></div>
+</div>
+
+<!-- BOTANICAL GENESIS SYSTEM -->
+<div id="botanicalSystem">
+  <div id="genomePanel">
+    <div class="genome-metric">
+      <div class="metric-label">Velocity</div>
+      <div class="metric-value" id="mVelocity">0.00</div>
+      <div class="metric-bar"><div class="metric-fill" id="fVelocity"></div></div>
+    </div>
+    <div class="genome-metric">
+      <div class="metric-label">Entropy</div>
+      <div class="metric-value" id="mEntropy">0.00</div>
+      <div class="metric-bar"><div class="metric-fill" id="fEntropy"></div></div>
+    </div>
+    <div class="genome-metric">
+      <div class="metric-label">Complexity</div>
+      <div class="metric-value" id="mComplexity">0.00</div>
+      <div class="metric-bar"><div class="metric-fill" id="fComplexity"></div></div>
+    </div>
+    <div class="genome-metric">
+      <div class="metric-label">Variance</div>
+      <div class="metric-value" id="mVariance">0.00</div>
+      <div class="metric-bar"><div class="metric-fill" id="fVariance"></div></div>
+    </div>
+    <div id="genomeInfo">
+      <div>
+        <div class="metric-label">Genome</div>
+        <div id="genomeHash">0x0000000000000000</div>
+      </div>
+      <div>
+        <div class="metric-label">Specimen</div>
+        <div id="speciesCode">GEN-000000</div>
+      </div>
+      <div id="parameterGrid"></div>
+    </div>
+  </div>
+  
+  <canvas id="flowerCanvas"></canvas>
+  
+  <div id="statusBar">
+    <div class="status-item">
+      <div class="status-dot"></div>
+      <span class="status-label">Genesis</span>
+      <span class="status-value" id="statusGen">ACTIVE</span>
+    </div>
+    <div class="status-item">
+      <span class="status-label">Elements</span>
+      <span class="status-value" id="statusElements">0</span>
+    </div>
+    <div id="historyWave"></div>
+  </div>
+</div>
+</div>
+<audio id="audio"></audio>
+
+<script>
+// AUDIO DATA - keeping original
+var AUDIO_DATA = "SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAABwAAC1jAAGCgoPEhIWGRkdICAlKCgtMDA0Nzc7Pj5CRUVJTExQVFRYW1tfYmJmaWltcHB0d3d7fn6Cho" + 
+"aKjY2RlJSYm5ufoqKmqamtsLC0t7e7vr7Cxs" + 
+"bKzc3R1NTY29vf4uLm6enu8fH1+Pj8//8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAAALWMTI/BigAAAAAAAAAAAAAAAAD/+9DEAAAH4ANpAAAAEjgbLc00IAIAACA4P8vKDLPh+XOf6gAGJv/5Y/BAMDgkMcH4nB8HwfPhIoAAYn8oCDh+HwfAgGJgiD4P/6gAgAEEAEAAMEJCbW1t7ZKSm1tbkpqCESgoDeABAMiYmJudHIBQdZZSUlKqqqqpKSSSm1mZmSSSSkkkkkkpQAABpgMEQcF0XRdCABAmC4LouBAGC7u7u7u7u8QBAmC6LoQBN3d3dwXBcFwIAm7u7u7uC4LpYpRdLu7u7uC4Loui6LoRdFoui6Lpd3cFwXS7u7u4LgulwIAgCbu7u7gQBAGC7u7u7guC6XAgCBAgQIECW7u7u7u7guBBAEAQJgui4LogCBAgC6XS6XS7u7uC4Loui6XAgDBd3d3cFwXBdLpYXd3d3d3d3BcFwIAwTd3d3BdF0ul0ul0sLu7u7u7u7guC4LgQBAGCAME3d3dwXBdF0XRdF0u7u7u7u7vEAYJuYLoul3d3dwIAmC6LougXBcF0XS6EATd3d3cCAJu7u7gQBgnD4JeUlJYoAAAAB5AgCbu7u7gQBN3d3cFwXS7u7u4EAYLu7u4EAYLu7u7u7guC7u7u7gQBgul3d3cF3d3d3dwXBd3d3cFwXd3BcF0ul3d3dxd3d3d3d3FKLu7u7u7uC4Lu7u7u7u7i7u7u7u7u7u7uLu7u7u7u7u4u7u7u7u7uLu7u7u7u7u7u4pQAAAACSkoAAAACIAAAAASIASIAAAD/+9DEFgPAAADSAAAAIAAANIAAAAQAAQAACwACAAAANIAAAAQAAA0gAAAARA";
+
+var L = [
+  {n:1, t:'// STRUDEL BOTANICAL GENESIS'},
+  {n:2, t:'// personal flower from your vibe'},
+  {n:3, t:''},
+  {n:4, t:'await samples({'},
+  {n:5, t:'  bd: "bd/BT0A0A7.wav",'},
+  {n:6, t:'  sn: "sn/ST0T0S3.wav",'},
+  {n:7, t:'  hh: "hh/000_hh3closedhh.wav",'},
+  {n:8, t:'  cp: "cp/HANDCLP0.wav"'},
+  {n:9, t:'}, "github:tidalcycles/Dirt-Samples/master/")'},
+  {n:10, t:''},
+  {n:11, t:'// core tempo'},
+  {n:12, t:'setcps(140/60/4)'},
+  {n:13, t:''},
+  {n:14, t:'// register flower energy'},
+  {n:15, t:'const energy = createSignal('},
+  {n:16, t:'  slider(', slider: {id:'energySlider', min:200, max:18000, value:7000}, t2:')'},
+  {n:17, t:')'},
+  {n:18, t:''},
+  {n:19, t:'// mood resonance field'},
+  {n:20, t:'let moodSlider = slider(', slider: {id:'moodSlider', min:0, max:100, value:0, isMood:true}, t2:')'},
+  {n:21, t:''},
+  {n:22, t:'// === BEAT CORE ==='},
+  {n:23, t:'let beat = '},
+  {n:24, t:'  "bd*4"'},
+  {n:25, hl:['bd*4'], dyn:'beat', cursor:true},
+  {n:26, t:''},
+  {n:27, t:'// ====================================', cmt:true},
+  {n:28, t:'// GENOME MAPPING', cmt:true},
+  {n:29, t:'// ====================================', cmt:true},
+  {n:30, t:''},
+  {n:31, t:'// botanical.morphology', cmt:true},
+  {n:32, t:'petalLayers: signal.entropy * 4,'},
+  {n:33, t:'petalCount: signal.complexity * 12,'},
+  {n:34, t:'petalLength: signal.velocity * 0.8,'},
+  {n:35, t:''},
+  {n:36, t:'// botanical.chromatics', cmt:true},
+  {n:37, t:'primaryHue: mood.position,'},
+  {n:38, t:'saturation: signal.variance,'},
+  {n:39, t:'translucency: signal.smoothness,'},
+  {n:40, t:''},
+  {n:41, t:'// === PATTERNS ==='},
+  {n:42, t:''},
+  {n:43, t:'kick: s("', pc:true, t2:'").postgain(5).room(0.25).hpf(0.75).end(0.2)'},
+  {n:44, t:''},
+  {n:45, t:'sh: s("', pc:true, t2:'").postgain(0.5).lpf(7000).bank("RolandTR909")'},
+  {n:46, t:''},
+  {n:47, t:'// === DNA SEQUENCER ==='},
+  {n:48, t:''},
+  {n:49, t:'.struct("', hl:['16'], t2:'")'},
+  {n:50, t:''},
+  {n:51, t:'// morphological transforms'},
+  {n:52, t:'.note("', hl:['d4'], t2:' ', hl2:['e4'], t3:' ', hl3:['g4'], t4:'")'},
+  {n:53, t:'.transpose(', hl2:['-5'], t2:').room(', hl3:['1'], t3:').add(', hl4:['24', '12'], t4:')'},
+  {n:54, t:''},
+  {n:55, t:'// === PARTICLE FIELD ==='},
+  {n:56, t:''},
+  {n:57, t:'.striate(', dyn:'striate', t2:')'},
+  {n:58, t:''},
+  {n:59, t:'// bloom trigger'},
+  {n:60, t:'.decay(0.15).room(0.15)._punchcard()'},
+  {n:61, t:''},
+  {n:62, t:'// === FINAL GENESIS ==='},
+  {n:63, t:'$: stack(kick, sh, bass, arp)'},
+  {n:64, t:'  .lpf(energy)'},
+  {n:65, t:'  ._scope()'},
+];
+
+var state = {
+  topLine: 0,
+  energy: 7000,
+  beat: 1,
+  striate: 2,
+  comments: true,
+  cursor: true,
+  striateText: false,
+  flash: false,
+  dynExtra: ''
+};
+
+var audio = document.getElementById('audio');
+var running = false;
+var punchcardActive = false;
+var audioBPM = 140;
+
+function buildLine(l, t) {
+  var h = '<div class="line"><span class="ln">'+l.n+'</span><span class="cd'+(l.cmt?' cmt':'')+'">';
+  if(l.t) h += l.t;
+  if(l.slider) {
+    var sl = l.slider, v = sl.value, pct = ((v - sl.min) / (sl.max - sl.min)) * 100;
+    h += '<span class="slider" data-slider-id="'+sl.id+'" data-min="'+sl.min+'" data-max="'+sl.max+'" data-is-mood="'+(sl.isMood||false)+'"><span class="slider-track"><span class="slider-fill" style="width:'+pct+'%"></span><span class="slider-thumb" style="left:'+pct+'%"></span></span></span>';
+  }
+  if(l.t2) h += l.t2;
+  if(l.hl) {
+    var cls = state.beat === 1 ? 'hl' : 'hl off';
+    for(var i=0; i<l.hl.length; i++) h += '<span class="'+cls+'">'+l.hl[i]+'</span>';
+  }
+  if(l.t3) h += l.t3;
+  if(l.hl2) {
+    var cls = state.beat === 1 ? 'hl' : 'hl off';
+    for(var i=0; i<l.hl2.length; i++) h += '<span class="'+cls+'">'+l.hl2[i]+'</span>';
+  }
+  if(l.t4) h += l.t4;
+  if(l.hl3) {
+    var cls = state.beat === 1 ? 'hl' : 'hl off';
+    for(var i=0; i<l.hl3.length; i++) h += '<span class="'+cls+'">'+l.hl3[i]+'</span>';
+  }
+  if(l.t5) h += l.t5;
+  if(l.hl4) {
+    var cls = state.beat === 1 ? 'hl' : 'hl off';
+    for(var i=0; i<l.hl4.length; i++) h += '<span class="'+cls+'">'+l.hl4[i]+'</span>';
+  }
+  if(l.dyn === 'beat') h += (state.beat === 0 ? 'bd*2' : state.beat === 1 ? 'bd*4' : 'bd*8');
+  if(l.dyn === 'striate') h += state.striate;
+  if(l.pc) {
+    h += '</span></div><div class="line"><div class="mini-pc-wrap"><div class="mini-pc">';
+    for(var i = 0; i < 88; i++) h += '<div class="c"></div>';
+    h += '</div><div class="mini-pc-playhead" style="left:0"></div></div>';
+    return h;
+  }
+  if(l.barPc) {
+    h += '</span></div><div class="line"><div class="bar-pc">';
+    for(var i = 0; i < 32; i++) h += '<div class="b" style="height:1px"></div>';
+    h += '</div>';
+    return h;
+  }
+  if(l.cursor && state.cursor) h += '<span class="cursor"></span>';
+  h += '</span></div>';
+  return h;
+}
+
+function render(t) {
+  var inner = document.getElementById('codeInner');
+  var html = '';
+  for(var i = 0; i < L.length; i++) html += buildLine(L[i], t);
+  inner.innerHTML = html;
+  var container = document.getElementById('codeContainer');
+  var scrollOffset = state.topLine * 18;
+  inner.style.transform = 'translateY(-' + scrollOffset + 'px)';
+  attachSliderEvents();
+}
+
+function attachSliderEvents() {
+  var sliders = document.querySelectorAll('.slider');
+  sliders.forEach(function(slider) {
+    var track = slider.querySelector('.slider-track');
+    var thumb = slider.querySelector('.slider-thumb');
+    var fill = slider.querySelector('.slider-fill');
+    var min = parseFloat(slider.dataset.min);
+    var max = parseFloat(slider.dataset.max);
+    var isMood = slider.dataset.isMood === 'true';
+    var dragging = false;
+
+    function updateSlider(e) {
+      var rect = track.getBoundingClientRect();
+      var x = (e.clientX || e.touches[0].clientX) - rect.left;
+      var pct = Math.max(0, Math.min(1, x / rect.width));
+      var value = min + pct * (max - min);
+      thumb.style.left = (pct * 100) + '%';
+      fill.style.width = (pct * 100) + '%';
+      if (isMood) {
+        applyMoodSlider(value);
+        if (typeof window.updateFlowerFromSlider === 'function') {
+          window.updateFlowerFromSlider(value / 100);
+        }
+      } else {
+        state.energy = value;
+      }
+    }
+
+    track.addEventListener('mousedown', function(e) { dragging = true; updateSlider(e); });
+    track.addEventListener('touchstart', function(e) { dragging = true; updateSlider(e); });
+    document.addEventListener('mousemove', function(e) { if (dragging) updateSlider(e); });
+    document.addEventListener('touchmove', function(e) { if (dragging) updateSlider(e); });
+    document.addEventListener('mouseup', function() { dragging = false; });
+    document.addEventListener('touchend', function() { dragging = false; });
+  });
+}
+
+var bigPCInitialized = false;
+function initBigPunchcard() {
+  if (bigPCInitialized) return;
+  var container = document.getElementById('bigPC');
+  var barCount = 200;
+  for (var i = 0; i < barCount; i++) {
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.width = '3px';
+    bar.style.height = '0%';
+    container.insertBefore(bar, container.firstChild);
+  }
+  bigPCInitialized = true;
+}
+initBigPunchcard();
+
+function animateBigPunchcard(t) {
+  var bars = document.querySelectorAll('#bigPC .bar');
+  var playhead = document.getElementById('playhead');
+  if (!bars.length) return;
+  var totalDur = 52;
+  var progress = t / totalDur;
+  playhead.style.left = (progress * 100) + '%';
+  for (var i = 0; i < bars.length; i++) {
+    var barProgress = i / bars.length;
+    var active = barProgress < progress;
+    var seed = Math.sin(i * 0.5 + t * 2) * 0.5 + 0.5;
+    var height = active ? (20 + seed * 60) : 0;
+    bars[i].style.height = height + '%';
+    bars[i].style.opacity = active ? (0.5 + seed * 0.5) : 0;
+  }
+}
+
+function animateMiniPunchcard(t) {
+  var cells = document.querySelectorAll('.mini-pc .c');
+  var playheads = document.querySelectorAll('.mini-pc-playhead');
+  if (!cells.length) return;
+  var cycleTime = 60 / audioBPM * 4;
+  var cycleProgress = (t % cycleTime) / cycleTime;
+  playheads.forEach(function(ph) { ph.style.left = (cycleProgress * 100) + '%'; });
+  cells.forEach(function(cell, i) {
+    var col = i % 44;
+    var active = (col / 44) < cycleProgress && Math.random() > 0.7;
+    cell.classList.toggle('on', active);
+  });
+}
+
+function animateBarPunchcard() {
+  var bars = document.querySelectorAll('.bar-pc .b');
+  bars.forEach(function(bar) {
+    var h = 2 + Math.random() * 14;
+    bar.style.height = h + 'px';
+  });
+}
+
+var T = [
+  [0, [0, 7000, 1, 2, true, true, '', false, '']],
+  [3, [2, 7000, 1, 2, true, true, '', false, '']],
+  [6, [5, 7000, 1, 2, true, true, '', false, '']],
+  [10, [8, 7000, 1, 2, true, true, '', false, '']],
+  [15, [12, 7000, 1, 2, true, true, '', false, '']],
+  [20, [18, 7000, 1, 2, true, true, '', false, '']],
+  [25, [22, 7000, 1, 2, true, true, '', false, '']],
+  [30, [28, 7000, 1, 2, true, true, '', false, '']],
+  [35, [32, 7000, 1, 2, true, true, '', false, '']],
+  [40, [38, 7000, 1, 2, true, true, '', false, '']],
+  [45, [42, 7000, 1, 2, true, true, '', false, '']],
+  [50, [48, 7000, 1, 2, true, true, '', false, '']],
+];
+
+function getStateAtTime(t) {
+  var prev = T[0][1];
+  for (var i = 0; i < T.length; i++) {
+    if (T[i][0] <= t) prev = T[i][1];
+    else break;
+  }
+  return {
+    topLine: prev[0], energy: prev[1], beat: prev[2], striate: prev[3], comments: prev[4],
+    cursor: prev[5], striateText: prev[6], flash: prev[7], dynExtra: prev[8]
+  };
+}
+
+function mainLoop() {
+  if(!running) return;
+  var t = audio.currentTime;
+  punchcardActive = t > 10;
+  var s = getStateAtTime(t);
+  state.topLine = s.topLine;
+  state.energy = s.energy;
+  state.beat = s.beat;
+  state.striate = s.striate;
+  state.comments = s.comments;
+  state.cursor = s.cursor;
+  state.striateText = s.striateText;
+  state.flash = s.flash;
+  state.dynExtra = s.dynExtra;
+  render(t);
+  if(punchcardActive) animateMiniPunchcard(t);
+  animateBigPunchcard(t);
+  
+  // Check for end of video - trigger final flower reveal
+  if(t >= 50 && !window.finalRevealTriggered) {
+    window.finalRevealTriggered = true;
+    triggerFinalFlowerReveal();
+  }
+  
+  if(t < 52) requestAnimationFrame(mainLoop);
+}
+
+// Final flower reveal function
+function triggerFinalFlowerReveal() {
+  // Fade out the code panel
+  document.getElementById('glassContainer').classList.add('fade-out');
+  document.getElementById('genomePanel').classList.add('fade-out');
+  document.getElementById('statusBar').classList.add('fade-out');
+  
+  // Expand the botanical system
+  setTimeout(function() {
+    document.getElementById('botanicalSystem').classList.add('expanded');
+    // Trigger final bloom in the flower system
+    if (typeof window.triggerFinalBloom === 'function') {
+      window.triggerFinalBloom();
+    }
+  }, 1000);
+}
+
+audio.src = 'data:audio/mp3;base64,' + AUDIO_DATA;
+
+// ============================================
+// MOOD SLIDER SYSTEM (0-100)
+// ============================================
+
+var audioContext = null;
+var sourceNode = null;
+var gainNode = null;
+var lowpassFilter = null;
+var highpassFilter = null;
+var convolverNode = null;
+var delayNode = null;
+var delayGain = null;
+var delayNodeR = null;
+var delayGainR = null;
+var flangerDelay = null;
+var flangerLFO = null;
+var flangerGain = null;
+var flangerFeedback = null;
+
+var currentMoodValue = 0;
+var moodDisplayValues = {
+  filterFreq: 20000,
+  resonance: 1,
+  reverbMix: 0,
+  delayTime: 0,
+  speed: 1.0,
+  flangerDepth: 0
+};
+
+function createReverbImpulse(duration, decay) {
+  var rate = audioContext.sampleRate;
+  var length = rate * duration;
+  var impulse = audioContext.createBuffer(2, length, rate);
+  var left = impulse.getChannelData(0);
+  var right = impulse.getChannelData(1);
+  for (var i = 0; i < length; i++) {
+    var n = i / length;
+    left[i] = (Math.random() * 2 - 1) * Math.pow(1 - n, decay);
+    right[i] = (Math.random() * 2 - 1) * Math.pow(1 - n, decay);
+  }
+  return impulse;
+}
+
+function initAudioGraph() {
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  sourceNode = audioContext.createMediaElementSource(audio);
+  gainNode = audioContext.createGain();
+  gainNode.gain.value = 1.0;
+  
+  lowpassFilter = audioContext.createBiquadFilter();
+  lowpassFilter.type = 'lowpass';
+  lowpassFilter.frequency.value = 20000;
+  lowpassFilter.Q.value = 1;
+  
+  highpassFilter = audioContext.createBiquadFilter();
+  highpassFilter.type = 'highpass';
+  highpassFilter.frequency.value = 20;
+  highpassFilter.Q.value = 1;
+  
+  var peakFilter = audioContext.createBiquadFilter();
+  peakFilter.type = 'peaking';
+  peakFilter.frequency.value = 2500;
+  peakFilter.Q.value = 1;
+  peakFilter.gain.value = 0;
+  window.peakFilter = peakFilter;
+  
+  delayNode = audioContext.createDelay(1.0);
+  delayNode.delayTime.value = 0;
+  delayGain = audioContext.createGain();
+  delayGain.gain.value = 0;
+  
+  delayNodeR = audioContext.createDelay(1.0);
+  delayNodeR.delayTime.value = 0;
+  delayGainR = audioContext.createGain();
+  delayGainR.gain.value = 0;
+  
+  var panL = audioContext.createStereoPanner();
+  panL.pan.value = -0.7;
+  var panR = audioContext.createStereoPanner();
+  panR.pan.value = 0.7;
+  window.panL = panL;
+  window.panR = panR;
+  
+  flangerDelay = audioContext.createDelay(0.02);
+  flangerDelay.delayTime.value = 0.005;
+  flangerGain = audioContext.createGain();
+  flangerGain.gain.value = 0;
+  flangerFeedback = audioContext.createGain();
+  flangerFeedback.gain.value = 0;
+  flangerLFO = audioContext.createOscillator();
+  flangerLFO.type = 'sine';
+  flangerLFO.frequency.value = 0.5;
+  var flangerLFOGain = audioContext.createGain();
+  flangerLFOGain.gain.value = 0;
+  window.flangerLFOGain = flangerLFOGain;
+  
+  convolverNode = audioContext.createConvolver();
+  convolverNode.buffer = createReverbImpulse(2.5, 2.5);
+  var reverbGain = audioContext.createGain();
+  reverbGain.gain.value = 0;
+  window.reverbGain = reverbGain;
+  
+  var dryGain = audioContext.createGain();
+  dryGain.gain.value = 1.0;
+  window.dryGain = dryGain;
+  
+  sourceNode.connect(lowpassFilter);
+  lowpassFilter.connect(highpassFilter);
+  highpassFilter.connect(peakFilter);
+  peakFilter.connect(dryGain);
+  dryGain.connect(gainNode);
+  
+  peakFilter.connect(flangerDelay);
+  flangerDelay.connect(flangerGain);
+  flangerGain.connect(gainNode);
+  flangerGain.connect(flangerFeedback);
+  flangerFeedback.connect(flangerDelay);
+  flangerLFO.connect(flangerLFOGain);
+  flangerLFOGain.connect(flangerDelay.delayTime);
+  flangerLFO.start();
+  
+  peakFilter.connect(delayNode);
+  delayNode.connect(delayGain);
+  delayGain.connect(panL);
+  panL.connect(gainNode);
+  delayGain.connect(delayNodeR);
+  delayNodeR.connect(delayGainR);
+  delayGainR.connect(panR);
+  panR.connect(gainNode);
+  delayGainR.connect(delayNode);
+  
+  peakFilter.connect(convolverNode);
+  convolverNode.connect(reverbGain);
+  reverbGain.connect(gainNode);
+  
+  gainNode.connect(audioContext.destination);
+}
+
+var moodPresets = {
+  original: { speed: 1.0, lowpass: 20000, lowpassQ: 1, highpass: 20, peakGain: 0, peakFreq: 2500, reverb: 0, delayL: 0, delayR: 0, delayGain: 0, flangerMix: 0, flangerRate: 0.5, flangerDepth: 0 },
+  moody: { speed: 0.92, lowpass: 900, lowpassQ: 2.5, highpass: 20, peakGain: -2, peakFreq: 800, reverb: 0.55, delayL: 0.35, delayR: 0.5, delayGain: 0.3, flangerMix: 0, flangerRate: 0.2, flangerDepth: 0 },
+  playful: { speed: 1.12, lowpass: 14000, lowpassQ: 0.7, highpass: 180, peakGain: 5, peakFreq: 3800, reverb: 0.18, delayL: 0.11, delayR: 0.17, delayGain: 0.28, flangerMix: 0.45, flangerRate: 2.2, flangerDepth: 0.003 },
+  tipper: { speed: 1.02, lowpass: 8000, lowpassQ: 1.8, highpass: 60, peakGain: 3, peakFreq: 2200, reverb: 0.45, delayL: 0.19, delayR: 0.28, delayGain: 0.38, flangerMix: 0.35, flangerRate: 0.4, flangerDepth: 0.004 }
+};
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+function getInterpolatedPreset(value) {
+  var result = {};
+  var keys = Object.keys(moodPresets.original);
+  if (value <= 33) {
+    var t = value / 33;
+    for (var i = 0; i < keys.length; i++) { var k = keys[i]; result[k] = lerp(moodPresets.original[k], moodPresets.moody[k], t); }
+  } else if (value <= 66) {
+    var t = (value - 33) / 33;
+    for (var i = 0; i < keys.length; i++) { var k = keys[i]; result[k] = lerp(moodPresets.moody[k], moodPresets.playful[k], t); }
+  } else {
+    var t = (value - 66) / 34;
+    for (var i = 0; i < keys.length; i++) { var k = keys[i]; result[k] = lerp(moodPresets.playful[k], moodPresets.tipper[k], t); }
+  }
+  return result;
+}
+
+function applyMoodSlider(value) {
+  if (!audioContext) return;
+  currentMoodValue = value;
+  var preset = getInterpolatedPreset(value);
+  var now = audioContext.currentTime;
+  var rampTime = 0.15;
+  
+  audio.playbackRate = preset.speed;
+  audioBPM = 140 * preset.speed;
+  
+  lowpassFilter.frequency.cancelScheduledValues(now);
+  lowpassFilter.frequency.setValueAtTime(lowpassFilter.frequency.value, now);
+  lowpassFilter.frequency.linearRampToValueAtTime(preset.lowpass, now + rampTime);
+  lowpassFilter.Q.setValueAtTime(preset.lowpassQ, now);
+  
+  highpassFilter.frequency.cancelScheduledValues(now);
+  highpassFilter.frequency.setValueAtTime(highpassFilter.frequency.value, now);
+  highpassFilter.frequency.linearRampToValueAtTime(preset.highpass, now + rampTime);
+  
+  window.peakFilter.frequency.setValueAtTime(preset.peakFreq, now);
+  window.peakFilter.gain.linearRampToValueAtTime(preset.peakGain, now + rampTime);
+  
+  window.reverbGain.gain.cancelScheduledValues(now);
+  window.reverbGain.gain.setValueAtTime(window.reverbGain.gain.value, now);
+  window.reverbGain.gain.linearRampToValueAtTime(preset.reverb, now + rampTime);
+  
+  delayNode.delayTime.setValueAtTime(preset.delayL, now);
+  delayNodeR.delayTime.setValueAtTime(preset.delayR, now);
+  delayGain.gain.cancelScheduledValues(now);
+  delayGain.gain.setValueAtTime(delayGain.gain.value, now);
+  delayGain.gain.linearRampToValueAtTime(preset.delayGain, now + rampTime);
+  delayGainR.gain.linearRampToValueAtTime(preset.delayGain * 0.8, now + rampTime);
+  
+  flangerLFO.frequency.setValueAtTime(preset.flangerRate, now);
+  window.flangerLFOGain.gain.setValueAtTime(preset.flangerDepth, now);
+  flangerGain.gain.cancelScheduledValues(now);
+  flangerGain.gain.linearRampToValueAtTime(preset.flangerMix, now + rampTime);
+  flangerFeedback.gain.setValueAtTime(preset.flangerMix * 0.5, now);
+  
+  moodDisplayValues.filterFreq = Math.round(preset.lowpass);
+  moodDisplayValues.resonance = preset.lowpassQ.toFixed(1);
+  moodDisplayValues.reverbMix = (preset.reverb * 100).toFixed(0);
+  moodDisplayValues.delayTime = (preset.delayL * 1000).toFixed(0);
+  moodDisplayValues.speed = preset.speed.toFixed(2);
+  moodDisplayValues.flangerDepth = (preset.flangerDepth * 1000).toFixed(1);
+}
+
+function startAudio() {
+  if (running) return;
+  if (!audioContext) initAudioGraph();
+  if (audioContext.state === 'suspended') audioContext.resume();
+  audio.play();
+  running = true;
+  mainLoop();
+  setInterval(animateBarPunchcard, 100);
+}
+
+window.addEventListener('message', function(event) {
+  if (event.data === 'startStrudel') startAudio();
+  if (event.data && event.data.type === 'setMoodSlider') {
+    if (!running) startAudio();
+    applyMoodSlider(event.data.value);
+  }
+  if (event.data && event.data.type === 'setMood') {
+    if (!running) startAudio();
+    var moodMap = { 'original': 0, 'moody': 33, 'playful': 66, 'tipper': 100 };
+    applyMoodSlider(moodMap[event.data.mood] || 0);
+  }
+});
+
+render(0);
+
+// ============================================
+// COMPLETELY REDESIGNED BOTANICAL GENESIS
+// Particle-based X-ray style flowers
+// ============================================
+
+(function() {
+  const canvas = document.getElementById('flowerCanvas');
+  const ctx = canvas.getContext('2d');
+  
+  let W, H, CX, CY;
+  let dpr = 1;
+  
+  function setupCanvas() {
+    dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    W = rect.width;
+    H = rect.height;
+    CX = W / 2;
+    CY = H / 2;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.scale(dpr, dpr);
+  }
+  setupCanvas();
+  window.addEventListener('resize', setupCanvas);
+  
+  // Create UI elements
+  const paramGrid = document.getElementById('parameterGrid');
+  for (let i = 0; i < 18; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'param-cell';
+    cell.id = 'paramCell' + i;
+    paramGrid.appendChild(cell);
+  }
+  
+  const waveContainer = document.getElementById('historyWave');
+  const waveBars = [];
+  for (let i = 0; i < 80; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'wave-bar';
+    bar.style.height = '3px';
+    waveContainer.appendChild(bar);
+    waveBars.push(bar);
+  }
+  
+  // ========================================
+  // FLOWER ARCHETYPES - 5 distinct base forms
+  // ========================================
+  const ARCHETYPES = {
+    ORCHID: 0,      // Elegant, layered petals like image 1 & 2
+    LILY: 1,        // Long stamens, transparent petals like image 3 & 4
+    DANDELION: 2,   // Particle burst like image 5
+    TECHNICAL: 3,   // Annotated/scientific like image 6
+    HYBRID: 4       // Mix of styles
+  };
+  
+  // ========================================
+  // PARTICLE SYSTEM
+  // ========================================
+  class Particle {
+    constructor(x, y, angle, speed, life, size, hue, type) {
+      this.x = x;
+      this.y = y;
+      this.vx = Math.cos(angle) * speed;
+      this.vy = Math.sin(angle) * speed;
+      this.life = life;
+      this.maxLife = life;
+      this.size = size;
+      this.hue = hue;
+      this.type = type; // 'strand', 'glow', 'dot', 'line'
+      this.angle = angle;
+      this.length = 20 + Math.random() * 40;
+      this.curl = (Math.random() - 0.5) * 0.1;
+      this.phase = Math.random() * Math.PI * 2;
+    }
+    
+    update(dt) {
+      this.life -= dt;
+      this.x += this.vx * dt * 60;
+      this.y += this.vy * dt * 60;
+      this.angle += this.curl * dt * 60;
+      this.vx *= 0.99;
+      this.vy *= 0.99;
+      return this.life > 0;
+    }
+    
+    draw(ctx, genome) {
+      const alpha = Math.pow(this.life / this.maxLife, 0.5);
+      const sat = 0.4 + genome.saturation * 0.4;
+      const light = 0.4 + genome.glowIntensity * 0.3;
+      
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.angle);
+      
+      if (this.type === 'strand') {
+        // Flowing strand like dandelion seed
+        const grad = ctx.createLinearGradient(0, 0, this.length, 0);
+        grad.addColorStop(0, `hsla(${this.hue * 360}, ${sat * 100}%, ${light * 100}%, ${alpha * 0.8})`);
+        grad.addColorStop(1, `hsla(${this.hue * 360}, ${sat * 100}%, ${light * 100}%, 0)`);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = this.size;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        // Curved strand
+        const curve = Math.sin(this.phase + performance.now() * 0.002) * 10;
+        ctx.quadraticCurveTo(this.length * 0.5, curve, this.length, curve * 0.5);
+        ctx.stroke();
+      } else if (this.type === 'glow') {
+        // Glowing orb
+        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size * 3);
+        grad.addColorStop(0, `hsla(${this.hue * 360}, ${sat * 100}%, 80%, ${alpha * 0.9})`);
+        grad.addColorStop(0.3, `hsla(${this.hue * 360}, ${sat * 100}%, ${light * 100}%, ${alpha * 0.5})`);
+        grad.addColorStop(1, 'transparent');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.size * 3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (this.type === 'line') {
+        // Technical line
+        ctx.strokeStyle = `hsla(${this.hue * 360}, ${sat * 100}%, ${light * 100}%, ${alpha * 0.6})`;
+        ctx.lineWidth = 0.5;
+        ctx.setLineDash([2, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(this.length * 2, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      
+      ctx.restore();
+    }
+  }
+  
+  // ========================================
+  // STATE
+  // ========================================
+  const genome = {
+    archetype: 0,
+    petalCount: 5,
+    petalLayers: 3,
+    petalLength: 0.5,
+    petalWidth: 0.5,
+    petalCurvature: 0.5,
+    petalTranslucency: 0.7,
+    symmetry: 0.8,
+    spiralTwist: 0,
+    stamenCount: 6,
+    stamenLength: 0.5,
+    primaryHue: 0.5,
+    secondaryHue: 0.6,
+    saturation: 0.5,
+    glowIntensity: 0.5,
+    particleDensity: 0.5,
+    veinComplexity: 0.5,
+    centerStyle: 0
+  };
+  
+  const state = {
+    value: 0.5,
+    targetValue: 0.5,
+    velocity: 0,
+    acceleration: 0,
+    history: [],
+    velocityHistory: [],
+    maxHistory: 500,
+    time: 0,
+    hash: '0x0000000000000000',
+    speciesCode: 'GEN-000000',
+    particles: [],
+    flowerParticles: [], // Persistent flower structure particles
+    isBloomPhase: false,
+    bloomProgress: 0,
+    finalBloom: false
+  };
+  
+  const metrics = { velocity: 0, entropy: 0, complexity: 0, variance: 0 };
+  
+  // ========================================
+  // GENOME COMPUTATION - Creates truly unique flowers
+  // ========================================
+  function computeGenome() {
+    const h = state.history;
+    if (h.length < 20) return;
+    
+    const n = h.length;
+    let sum = 0, sqSum = 0, totalDist = 0, dirChanges = 0;
+    let maxVal = 0, minVal = 1, lastDir = 0;
+    let fastMoves = 0, slowMoves = 0;
+    let zigzags = 0, smoothRuns = 0, currentRun = 0;
+    
+    for (let i = 0; i < n; i++) {
+      sum += h[i];
+      sqSum += h[i] * h[i];
+      maxVal = Math.max(maxVal, h[i]);
+      minVal = Math.min(minVal, h[i]);
+      
+      if (i > 0) {
+        const diff = h[i] - h[i-1];
+        const absDiff = Math.abs(diff);
+        totalDist += absDiff;
+        
+        if (absDiff > 0.05) fastMoves++;
+        else slowMoves++;
+        
+        const dir = diff > 0.02 ? 1 : (diff < -0.02 ? -1 : 0);
+        if (dir !== 0 && dir !== lastDir && lastDir !== 0) {
+          dirChanges++;
+          if (currentRun < 3) zigzags++;
+          currentRun = 0;
+        } else {
+          currentRun++;
+          if (currentRun > 5) smoothRuns++;
+        }
+        if (dir !== 0) lastDir = dir;
+      }
+    }
+    
+    const mean = sum / n;
+    const variance = Math.max(0, (sqSum / n) - (mean * mean));
+    const stdDev = Math.sqrt(variance);
+    const range = maxVal - minVal;
+    
+    // Velocity analysis
+    const velH = state.velocityHistory;
+    let avgVel = 0, maxVel = 0, velVariance = 0;
+    if (velH.length > 0) {
+      let velSum = 0;
+      for (let i = 0; i < velH.length; i++) {
+        const av = Math.abs(velH[i]);
+        velSum += av;
+        maxVel = Math.max(maxVel, av);
+      }
+      avgVel = velSum / velH.length;
+    }
+    
+    const clamp = v => Math.max(0, Math.min(1, v));
+    
+    // DETERMINE ARCHETYPE based on interaction patterns
+    const chaosScore = dirChanges / n * 10 + zigzags * 0.1;
+    const calmScore = smoothRuns * 0.05 + (1 - avgVel * 2);
+    const energyScore = fastMoves / n + maxVel * 2;
+    const precisionScore = (1 - stdDev * 2) * (slowMoves / n);
+    
+    if (chaosScore > 0.7) {
+      genome.archetype = ARCHETYPES.DANDELION;
+    } else if (energyScore > 0.6 && chaosScore > 0.4) {
+      genome.archetype = ARCHETYPES.HYBRID;
+    } else if (precisionScore > 0.5) {
+      genome.archetype = ARCHETYPES.TECHNICAL;
+    } else if (calmScore > 0.6) {
+      genome.archetype = ARCHETYPES.ORCHID;
+    } else {
+      genome.archetype = ARCHETYPES.LILY;
+    }
+    
+    // MAP GENOME PARAMETERS - each creates dramatically different results
+    genome.petalCount = Math.floor(3 + dirChanges * 0.3 + range * 8);
+    genome.petalLayers = Math.floor(1 + variance * 10 + smoothRuns * 0.02);
+    genome.petalLength = clamp(0.3 + totalDist * 0.3 + maxVel * 0.2);
+    genome.petalWidth = clamp(0.2 + (1 - avgVel) * 0.5 + calmScore * 0.3);
+    genome.petalCurvature = clamp(0.2 + zigzags * 0.02 + dirChanges * 0.01);
+    genome.petalTranslucency = clamp(0.3 + calmScore * 0.4 + (1 - energyScore) * 0.3);
+    
+    genome.symmetry = clamp(0.5 + precisionScore * 0.4 - chaosScore * 0.3);
+    genome.spiralTwist = clamp(chaosScore * 0.8 + dirChanges * 0.01);
+    
+    genome.stamenCount = Math.floor(3 + energyScore * 12 + fastMoves * 0.05);
+    genome.stamenLength = clamp(0.3 + avgVel * 0.5 + maxVel * 0.3);
+    
+    genome.primaryHue = clamp(mean * 0.4 + 0.4 + (maxVal - 0.5) * 0.3);
+    genome.secondaryHue = clamp(genome.primaryHue + 0.15 + variance * 0.3);
+    genome.saturation = clamp(0.3 + energyScore * 0.4 + range * 0.3);
+    genome.glowIntensity = clamp(0.2 + avgVel * 0.5 + maxVel * 0.3);
+    
+    genome.particleDensity = clamp(chaosScore * 0.6 + energyScore * 0.4);
+    genome.veinComplexity = clamp(0.2 + dirChanges * 0.02 + precisionScore * 0.4);
+    genome.centerStyle = clamp(mean + variance * 2);
+    
+    // Update metrics
+    metrics.velocity = clamp(avgVel * 3);
+    metrics.entropy = clamp(chaosScore);
+    metrics.complexity = clamp(dirChanges * 0.02 + genome.petalLayers * 0.1 + genome.stamenCount * 0.02);
+    metrics.variance = clamp(stdDev * 5);
+    
+    // Generate unique hash
+    const hashComponents = [
+      genome.archetype * 1000,
+      genome.petalCount * 100,
+      Math.floor(genome.primaryHue * 1000),
+      dirChanges * 10,
+      Math.floor(totalDist * 100)
+    ];
+    let hash = 0;
+    for (let i = 0; i < hashComponents.length; i++) {
+      hash = ((hash << 5) - hash + Math.floor(hashComponents[i])) | 0;
+    }
+    
+    state.hash = '0x' + Math.abs(hash).toString(16).padStart(16, '0').toUpperCase().slice(0, 16);
+    state.speciesCode = ['ORC', 'LIL', 'DAN', 'TEC', 'HYB'][genome.archetype] + '-' + 
+                        Math.abs(hash % 1000000).toString().padStart(6, '0');
+  }
+  
+  // ========================================
+  // DRAWING FUNCTIONS
+  // ========================================
+  
+  function hsl(h, s, l, a = 1) {
+    return `hsla(${h * 360}, ${s * 100}%, ${l * 100}%, ${a})`;
+  }
+  
+  function drawXRayPetal(cx, cy, angle, length, width, g, layerIdx, petalIdx) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    
+    const t = state.time * 0.001;
+    const vel = Math.abs(state.velocity);
+    
+    // Breathing animation
+    const breathe = 1 + Math.sin(t * 2 + layerIdx * 0.5 + petalIdx * 0.3) * 0.03 * (1 + vel);
+    const sway = Math.sin(t * 1.5 + petalIdx * 0.4) * 0.02 * vel;
+    ctx.rotate(sway);
+    
+    const len = length * breathe;
+    const wid = width * breathe;
+    
+    // Create petal shape with bezier curves
+    ctx.beginPath();
+    
+    // Different shapes based on archetype
+    if (g.archetype === ARCHETYPES.ORCHID) {
+      // Rounded, layered orchid petals
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(
+        len * 0.2, -wid * 0.8,
+        len * 0.6, -wid * 1.2,
+        len, -wid * 0.3
+      );
+      ctx.bezierCurveTo(
+        len * 1.05, 0,
+        len * 1.05, 0,
+        len, wid * 0.3
+      );
+      ctx.bezierCurveTo(
+        len * 0.6, wid * 1.2,
+        len * 0.2, wid * 0.8,
+        0, 0
+      );
+    } else if (g.archetype === ARCHETYPES.LILY) {
+      // Long, elegant lily petals
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(
+        len * 0.1, -wid * 0.3,
+        len * 0.4, -wid * 0.6,
+        len * 0.8, -wid * 0.4
+      );
+      ctx.bezierCurveTo(
+        len * 0.95, -wid * 0.2,
+        len, 0,
+        len * 0.95, wid * 0.2
+      );
+      ctx.bezierCurveTo(
+        len * 0.8, wid * 0.4,
+        len * 0.4, wid * 0.6,
+        len * 0.1, wid * 0.3
+      );
+      ctx.lineTo(0, 0);
+    } else {
+      // Default/hybrid petal
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(len * 0.5, -wid, len, 0);
+      ctx.quadraticCurveTo(len * 0.5, wid, 0, 0);
+    }
+    
+    ctx.closePath();
+    
+    // X-ray style gradient fill
+    const hue = (g.primaryHue + layerIdx * 0.05 + petalIdx * 0.02) % 1;
+    const sat = g.saturation * 0.6;
+    const lightBase = 0.3 + layerIdx * 0.1;
+    const alpha = g.petalTranslucency * (0.15 + layerIdx * 0.05);
+    
+    const grad = ctx.createLinearGradient(0, 0, len, 0);
+    grad.addColorStop(0, hsl(hue, sat, lightBase + 0.2, alpha * 1.5));
+    grad.addColorStop(0.3, hsl(hue, sat, lightBase, alpha));
+    grad.addColorStop(0.7, hsl(hue, sat * 0.8, lightBase - 0.05, alpha * 0.7));
+    grad.addColorStop(1, hsl(hue, sat * 0.6, lightBase - 0.1, alpha * 0.3));
+    
+    ctx.fillStyle = grad;
+    ctx.fill();
+    
+    // Glowing edge
+    ctx.strokeStyle = hsl(hue, sat + 0.2, lightBase + 0.3, alpha + g.glowIntensity * 0.3);
+    ctx.lineWidth = 0.8 + g.glowIntensity;
+    ctx.stroke();
+    
+    // Draw veins
+    if (g.veinComplexity > 0.2) {
+      drawPetalVeins(len, wid, g, hue, sat, lightBase, alpha);
+    }
+    
+    ctx.restore();
+  }
+  
+  function drawPetalVeins(len, wid, g, hue, sat, light, alpha) {
+    const veinCount = Math.floor(3 + g.veinComplexity * 12);
+    
+    ctx.strokeStyle = hsl(hue + 0.05, sat * 0.7, light + 0.2, alpha * 0.5 * g.veinComplexity);
+    ctx.lineWidth = 0.4;
+    
+    // Central vein
+    ctx.beginPath();
+    ctx.moveTo(5, 0);
+    ctx.lineTo(len * 0.9, 0);
+    ctx.stroke();
+    
+    // Side veins
+    for (let v = 1; v <= veinCount; v++) {
+      const vt = v / (veinCount + 1);
+      const vx = len * vt * 0.85;
+      const vWidth = wid * Math.sin(vt * Math.PI) * 0.6;
+      
+      ctx.beginPath();
+      ctx.moveTo(vx, 0);
+      ctx.quadraticCurveTo(vx + len * 0.08, vWidth * 0.5, vx + len * 0.12, vWidth * 0.8);
+      ctx.stroke();
+      
+      ctx.beginPath();
+      ctx.moveTo(vx, 0);
+      ctx.quadraticCurveTo(vx + len * 0.08, -vWidth * 0.5, vx + len * 0.12, -vWidth * 0.8);
+      ctx.stroke();
+    }
+  }
+  
+  function drawStamen(cx, cy, angle, length, g, idx) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    
+    const t = state.time * 0.001;
+    const vel = Math.abs(state.velocity);
+    const sway = Math.sin(t * 3 + idx * 0.5) * 8 * (1 + vel * 2);
+    
+    // Filament (stem)
+    const hue = (g.secondaryHue + idx * 0.03) % 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(length * 0.5, sway, length, sway * 0.3);
+    ctx.strokeStyle = hsl(hue, g.saturation * 0.5, 0.5, 0.6);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    
+    // Anther (tip) with glow
+    const ax = length;
+    const ay = sway * 0.3;
+    
+    // Outer glow
+    const glowSize = 8 + g.glowIntensity * 12;
+    const glowGrad = ctx.createRadialGradient(ax, ay, 0, ax, ay, glowSize);
+    glowGrad.addColorStop(0, hsl(hue, 0.8, 0.7, 0.9));
+    glowGrad.addColorStop(0.3, hsl(hue, 0.7, 0.5, 0.4));
+    glowGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = glowGrad;
+    ctx.beginPath();
+    ctx.arc(ax, ay, glowSize, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Inner anther
+    ctx.fillStyle = hsl(hue, 0.7, 0.6, 0.95);
+    ctx.beginPath();
+    ctx.ellipse(ax, ay, 4, 2.5, angle * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.restore();
+  }
+  
+  function drawCenter(cx, cy, radius, g) {
+    const t = state.time * 0.001;
+    const pulse = 1 + Math.sin(t * 3) * 0.1;
+    const hue = (g.primaryHue + 0.3) % 1;
+    
+    // Multiple glow layers
+    for (let i = 4; i >= 0; i--) {
+      const r = radius * (1 + i * 0.8) * pulse;
+      const alpha = 0.15 - i * 0.025;
+      
+      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      grad.addColorStop(0, hsl(hue, 0.8, 0.6, alpha * (1 + g.glowIntensity)));
+      grad.addColorStop(0.5, hsl(hue, 0.6, 0.4, alpha * 0.5));
+      grad.addColorStop(1, 'transparent');
+      
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    
+    // Concentric rings
+    const ringCount = 3 + Math.floor(g.centerStyle * 4);
+    for (let i = ringCount; i >= 0; i--) {
+      const r = radius * (0.2 + (i / ringCount) * 0.5) * pulse;
+      ctx.strokeStyle = hsl(hue, 0.7, 0.6, 0.4 + (1 - i / ringCount) * 0.4);
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    
+    // Bright core
+    const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 0.2 * pulse);
+    coreGrad.addColorStop(0, hsl(0, 0, 1, 0.95));
+    coreGrad.addColorStop(0.5, hsl(hue, 0.9, 0.7, 0.8));
+    coreGrad.addColorStop(1, hsl(hue, 0.7, 0.5, 0.4));
+    
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.15 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  function drawDandelionBurst(cx, cy, g) {
+    const t = state.time * 0.001;
+    const vel = Math.abs(state.velocity);
+    
+    // Spawn burst particles on movement
+    if (vel > 0.1 || Math.random() < 0.02) {
+      const count = Math.floor(vel * 10 + 1);
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.5 + Math.random() * 2 + vel * 3;
+        const dist = 30 + Math.random() * 50;
+        
+        state.particles.push(new Particle(
+          cx + Math.cos(angle) * dist,
+          cy + Math.sin(angle) * dist,
+          angle + (Math.random() - 0.5) * 0.5,
+          speed,
+          2 + Math.random() * 3,
+          0.5 + Math.random() * 1.5,
+          g.primaryHue + Math.random() * g.saturation * 0.3,
+          Math.random() < 0.7 ? 'strand' : 'glow'
+        ));
+      }
+    }
+    
+    // Draw persistent strands radiating from center
+    const strandCount = Math.floor(40 + g.particleDensity * 60);
+    for (let i = 0; i < strandCount; i++) {
+      const angle = (i / strandCount) * Math.PI * 2 + t * 0.1;
+      const length = 60 + Math.sin(t * 2 + i * 0.3) * 20 + g.stamenLength * 80;
+      const wave = Math.sin(t * 3 + i * 0.5) * 15;
+      
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      
+      const hue = (g.primaryHue + i * 0.005) % 1;
+      const grad = ctx.createLinearGradient(20, 0, length, 0);
+      grad.addColorStop(0, hsl(hue, g.saturation * 0.6, 0.5, 0.6));
+      grad.addColorStop(0.5, hsl(hue + 0.1, g.saturation * 0.8, 0.6, 0.4));
+      grad.addColorStop(1, hsl(hue + 0.2, g.saturation, 0.7, 0));
+      
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(20, 0);
+      ctx.quadraticCurveTo(length * 0.5, wave, length, wave * 0.3);
+      ctx.stroke();
+      
+      // Tip glow
+      if (i % 3 === 0) {
+        ctx.fillStyle = hsl(hue, 0.8, 0.7, 0.6);
+        ctx.beginPath();
+        ctx.arc(length, wave * 0.3, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      
+      ctx.restore();
+    }
+  }
+  
+  function drawTechnicalOverlay(cx, cy, g) {
+    // Draw measurement lines and annotations
+    const t = state.time * 0.001;
+    
+    ctx.save();
+    ctx.strokeStyle = hsl(g.primaryHue, 0.3, 0.5, 0.3);
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([3, 6]);
+    
+    // Cross lines
+    ctx.beginPath();
+    ctx.moveTo(cx - 150, cy);
+    ctx.lineTo(cx + 150, cy);
+    ctx.moveTo(cx, cy - 150);
+    ctx.lineTo(cx, cy + 150);
+    ctx.stroke();
+    
+    // Measurement circles
+    for (let i = 1; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, i * 50, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    
+    ctx.setLineDash([]);
+    ctx.restore();
+    
+    // Data points
+    const dataPoints = Math.floor(8 + g.veinComplexity * 12);
+    for (let i = 0; i < dataPoints; i++) {
+      const angle = (i / dataPoints) * Math.PI * 2 + t * 0.2;
+      const dist = 80 + Math.sin(t + i) * 30;
+      const x = cx + Math.cos(angle) * dist;
+      const y = cy + Math.sin(angle) * dist;
+      
+      ctx.fillStyle = hsl(g.secondaryHue, 0.6, 0.6, 0.7);
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+      
+      // Connector line
+      ctx.strokeStyle = hsl(g.secondaryHue, 0.4, 0.5, 0.3);
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+  }
+  
+  function updateParticles(dt) {
+    state.particles = state.particles.filter(p => p.update(dt));
+    
+    // Limit particles
+    if (state.particles.length > 500) {
+      state.particles = state.particles.slice(-500);
+    }
+  }
+  
+  function drawParticles(g) {
+    state.particles.forEach(p => p.draw(ctx, g));
+  }
+  
+  // ========================================
+  // MAIN RENDER LOOP
+  // ========================================
+  function render() {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - state.time) / 1000);
+    state.time = now;
+    
+    // Physics
+    const diff = state.targetValue - state.value;
+    state.acceleration = diff * 15 - state.velocity * 5;
+    state.velocity += state.acceleration * dt;
+    state.value += state.velocity * dt;
+    
+    // Clear with fade
+    ctx.fillStyle = state.finalBloom ? 'rgba(0, 0, 0, 0.02)' : 'rgba(0, 0, 0, 0.08)';
+    ctx.fillRect(0, 0, W, H);
+    
+    // Background glow
+    const bgHue = genome.primaryHue;
+    const bgGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, Math.max(W, H) * 0.6);
+    bgGrad.addColorStop(0, hsl(bgHue, 0.4, 0.08, 0.3 + Math.abs(state.velocity) * 0.2));
+    bgGrad.addColorStop(0.5, hsl(bgHue, 0.2, 0.04, 0.1));
+    bgGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+    
+    updateParticles(dt);
+    
+    const g = genome;
+    const scale = state.finalBloom ? 1.5 : 1;
+    
+    // Draw based on archetype
+    if (g.archetype === ARCHETYPES.DANDELION) {
+      drawDandelionBurst(CX, CY, g);
+    } else if (g.archetype === ARCHETYPES.TECHNICAL) {
+      drawTechnicalOverlay(CX, CY, g);
+    }
+    
+    // Draw flower layers (for non-dandelion types)
+    if (g.archetype !== ARCHETYPES.DANDELION) {
+      const layers = Math.min(5, Math.max(1, g.petalLayers));
+      const basePetalCount = Math.min(12, Math.max(3, g.petalCount));
+      const baseLength = (50 + g.petalLength * 100) * scale;
+      const baseWidth = (15 + g.petalWidth * 40) * scale;
+      
+      // Draw from back to front
+      for (let layer = layers - 1; layer >= 0; layer--) {
+        const layerT = layer / Math.max(1, layers - 1);
+        const petalCount = basePetalCount + Math.floor(layer * 2);
+        const layerLength = baseLength * (0.5 + layerT * 0.5);
+        const layerWidth = baseWidth * (0.6 + layerT * 0.4);
+        const layerRotation = layer * g.spiralTwist * 0.3;
+        
+        for (let p = 0; p < petalCount; p++) {
+          const baseAngle = (p / petalCount) * Math.PI * 2 - Math.PI / 2;
+          const asymmetry = g.symmetry < 0.9 ? (Math.random() - 0.5) * 0.1 * (1 - g.symmetry) : 0;
+          const angle = baseAngle + layerRotation + asymmetry;
+          
+          drawXRayPetal(CX, CY, angle, layerLength, layerWidth, g, layer, p);
+        }
+      }
+      
+      // Draw stamens
+      const stamenCount = Math.min(15, Math.max(0, g.stamenCount));
+      if (stamenCount > 0) {
+        for (let s = 0; s < stamenCount; s++) {
+          const angle = (s / stamenCount) * Math.PI * 2 - Math.PI / 2;
+          const length = (25 + g.stamenLength * 60) * scale;
+          drawStamen(CX, CY, angle, length, g, s);
+        }
+      }
+    }
+    
+    // Draw center
+    const centerRadius = (10 + g.centerStyle * 20) * scale;
+    drawCenter(CX, CY, centerRadius, g);
+    
+    // Draw ambient particles
+    drawParticles(g);
+    
+    // Spawn ambient particles
+    const vel = Math.abs(state.velocity);
+    if (vel > 0.05 || Math.random() < 0.03) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 30 + Math.random() * 80;
+      state.particles.push(new Particle(
+        CX + Math.cos(angle) * dist,
+        CY + Math.sin(angle) * dist,
+        angle + Math.PI + (Math.random() - 0.5),
+        0.3 + Math.random() + vel * 2,
+        1 + Math.random() * 2,
+        0.5 + Math.random(),
+        g.primaryHue + Math.random() * 0.2,
+        'glow'
+      ));
+    }
+    
+    updateUI();
+    requestAnimationFrame(render);
+  }
+  
+  function updateUI() {
+    const vel = Math.abs(state.velocity);
+    
+    document.getElementById('mVelocity').textContent = vel.toFixed(2);
+    document.getElementById('mEntropy').textContent = metrics.entropy.toFixed(2);
+    document.getElementById('mComplexity').textContent = metrics.complexity.toFixed(2);
+    document.getElementById('mVariance').textContent = metrics.variance.toFixed(2);
+    
+    document.getElementById('fVelocity').style.width = Math.min(100, vel * 100) + '%';
+    document.getElementById('fEntropy').style.width = (metrics.entropy * 100) + '%';
+    document.getElementById('fComplexity').style.width = (metrics.complexity * 100) + '%';
+    document.getElementById('fVariance').style.width = (metrics.variance * 100) + '%';
+    
+    document.getElementById('genomeHash').textContent = state.hash;
+    document.getElementById('speciesCode').textContent = state.speciesCode;
+    
+    // Update parameter grid
+    const genomeKeys = Object.keys(genome).filter(k => typeof genome[k] === 'number' && k !== 'archetype');
+    genomeKeys.slice(0, 18).forEach((key, i) => {
+      const cell = document.getElementById('paramCell' + i);
+      if (cell) {
+        const val = typeof genome[key] === 'number' ? 
+          (genome[key] > 1 ? genome[key] / 12 : genome[key]) : 0.5;
+        const h = 160 + val * 60;
+        cell.style.background = hsl(h / 360, 0.6, 0.3 + val * 0.3, 0.8);
+      }
+    });
+    
+    document.getElementById('statusElements').textContent = 
+      state.particles.length + genome.petalCount * genome.petalLayers + genome.stamenCount;
+    
+    // Update history wave
+    const h = state.history;
+    waveBars.forEach((bar, i) => {
+      const idx = Math.floor((i / waveBars.length) * h.length);
+      const val = h[idx] !== undefined ? h[idx] : 0.5;
+      bar.style.height = (3 + val * 13) + 'px';
+      bar.style.background = hsl(0.45 + val * 0.15, 0.6, 0.5, 0.6);
+    });
+  }
+  
+  // ========================================
+  // PUBLIC API
+  // ========================================
+  
+  window.updateFlowerFromSlider = function(value) {
+    let v = value;
+    if (value > 1) v = value / 100;
+    v = Math.max(0, Math.min(1, v));
+    
+    state.targetValue = v;
+    state.history.push(v);
+    state.velocityHistory.push(state.velocity);
+    
+    if (state.history.length > state.maxHistory) {
+      state.history.shift();
+      state.velocityHistory.shift();
+    }
+    
+    computeGenome();
+  };
+  
+  window.triggerFinalBloom = function() {
+    state.finalBloom = true;
+    // Trigger burst of particles
+    for (let i = 0; i < 100; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * 100;
+      state.particles.push(new Particle(
+        CX + Math.cos(angle) * dist,
+        CY + Math.sin(angle) * dist,
+        angle,
+        1 + Math.random() * 3,
+        3 + Math.random() * 4,
+        1 + Math.random() * 2,
+        genome.primaryHue + Math.random() * 0.3,
+        Math.random() < 0.5 ? 'strand' : 'glow'
+      ));
+    }
+  };
+  
+  // Initialize
+  for (let i = 0; i < 50; i++) {
+    state.history.push(0.5 + (Math.random() - 0.5) * 0.1);
+  }
+  computeGenome();
+  render();
+})();
+</script>
+</body>
+</html>
